@@ -1,0 +1,130 @@
+*cmp-herdr.txt*                Herdr completion source for nvim-cmp
+
+==============================================================================
+CONTENTS                                                *cmp-herdr-contents*
+
+1. Introduction                                      |cmp-herdr-introduction|
+2. Requirements                                      |cmp-herdr-requirements|
+3. Setup                                                    |cmp-herdr-setup|
+4. Configuration                                    |cmp-herdr-configuration|
+5. Health                                                  |cmp-herdr-health|
+
+==============================================================================
+INTRODUCTION                                      *cmp-herdr-introduction*
+
+cmp-herdr provides nvim-cmp completion candidates from other Herdr panes.
+It extracts identifiers, paths, URLs, and structured tokens from the official
+Herdr pane-read output. Candidates are deduplicated and ranked by prefix
+match, frequency, and recency.
+
+The source is only available when Neovim runs inside a Herdr pane.
+
+==============================================================================
+REQUIREMENTS                                      *cmp-herdr-requirements*
+
+- Neovim 0.10 or later
+- nvim-cmp
+- Herdr 0.7.5 or later
+- HERDR_PANE_ID and HERDR_WORKSPACE_ID in the Neovim environment
+
+==============================================================================
+SETUP                                                    *cmp-herdr-setup*
+
+Add the source to nvim-cmp: >
+
+  require('cmp').setup({
+    sources = {
+      { name = 'herdr' },
+    },
+  })
+<
+The source registers itself. Global configuration is optional: >
+
+  require('cmp_herdr').setup({
+    scope = 'workspace',
+    lines = 200,
+  })
+<
+Use this to discard the current pane snapshot immediately: >
+
+  require('cmp_herdr').clear_cache()
+<
+==============================================================================
+CONFIGURATION                                    *cmp-herdr-configuration*
+
+Defaults: >
+
+  {
+    command = nil,
+    scope = 'workspace',
+    include_current = false,
+    read_source = 'recent-unwrapped',
+    lines = 200,
+    max_panes = 12,
+    max_concurrency = 4,
+    max_items = 200,
+    timeout_ms = 1500,
+    cache_ttl_ms = 1000,
+    min_token_length = 3,
+    token_pattern = [[\%(\k\|[./:@~%+?#=&-]\)\+]],
+    keyword_pattern = [[\%(\k\|[./:@~%+?#=&-]\)\+]],
+    trigger_characters = { '.', '/', ':', '@', '~', '-', '?' },
+    label = '[herdr]',
+    pane_filter = nil,
+  }
+<
+command ~
+    Herdr executable. nil uses HERDR_BIN_PATH and then "herdr".
+
+scope ~
+    "workspace" reads the current workspace, "tab" the current tab, and "all"
+    every workspace in the running session.
+
+include_current ~
+    Whether to read the pane containing Neovim.
+
+read_source ~
+    One of "visible", "recent", "recent-unwrapped", or "detection".
+
+lines ~
+    Number of terminal rows requested from each pane.
+
+max_panes, max_concurrency, max_items ~
+    Upper bounds for pane reads, simultaneous Herdr processes, and returned
+    completion items.
+
+timeout_ms ~
+    Timeout for each Herdr CLI process.
+
+cache_ttl_ms ~
+    Lifetime of an extracted pane snapshot. Zero disables reuse.
+
+min_token_length ~
+    Minimum candidate length in characters.
+
+token_pattern, keyword_pattern ~
+    Vim regular expressions used for extraction and nvim-cmp keyword
+    detection.
+
+trigger_characters ~
+    Characters that can trigger completion.
+
+label ~
+    Completion menu label.
+
+pane_filter ~
+    Optional function receiving a Herdr PaneInfo table. The pane is used only
+    when the function returns true.
+
+Source-local options in `sources[].option` override setup options.
+
+==============================================================================
+HEALTH                                                  *cmp-herdr-health*
+
+Run: >
+
+  :checkhealth cmp-herdr
+<
+This checks nvim-cmp, the Herdr executable, and the Herdr pane environment.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
